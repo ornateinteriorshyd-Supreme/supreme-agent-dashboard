@@ -37,7 +37,7 @@ export function ConversationView({ activeAgent = "interior" }: { activeAgent?: s
     setIsLoading(true);
 
     try {
-      const response = await fetch(`http://localhost:8000/api/chat/${activeAgent}`, {
+      const response = await fetch(`https://supreme-agent-backend-production.up.railway.app/api/chat/${activeAgent}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: userMessage })
