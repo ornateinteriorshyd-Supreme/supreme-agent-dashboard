@@ -83,7 +83,7 @@ function ChatView({ agent }: { agent: Agent }) {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`http://localhost:8000/api/chat/${agent.id}`, {
+      const response = await fetch(`https://supreme-agent-backend-production.up.railway.app/api/chat/${agent.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: userMessage })
