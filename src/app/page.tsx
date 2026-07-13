@@ -129,14 +129,15 @@ function ChatView({ agent }: { agent: Agent }) {
     
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // Try to find a British Male voice (like Paul Bettany)
+    // Try to find an Indian English Female voice (young woman)
     const voices = window.speechSynthesis.getVoices();
-    const jarvisVoice = voices.find(v => v.lang === 'en-GB' && v.name.includes('Male')) 
-                     || voices.find(v => v.lang === 'en-GB')
+    const jarvisVoice = voices.find(v => v.lang === 'en-IN' && (v.name.includes('Female') || v.name.includes('Woman'))) 
+                     || voices.find(v => v.lang === 'en-IN')
+                     || voices.find(v => v.lang.includes('en') && (v.name.includes('Female') || v.name.includes('Woman')))
                      || voices[0];
     
     if (jarvisVoice) utterance.voice = jarvisVoice;
-    utterance.pitch = 0.9;
+    utterance.pitch = 1.15; // Slightly higher pitch for a young 22-year-old woman's voice
     utterance.rate = 1.05;
 
     utterance.onstart = () => setIsSpeaking(true);
