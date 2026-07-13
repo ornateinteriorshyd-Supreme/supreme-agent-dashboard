@@ -129,12 +129,20 @@ function ChatView({ agent }: { agent: Agent }) {
     
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // Try to find an Indian English Female voice (young woman)
+    // Robust Female Voice Selection (Windows/Chrome/Mac compatible)
     const voices = window.speechSynthesis.getVoices();
-    const jarvisVoice = voices.find(v => v.lang === 'en-IN' && (v.name.includes('Female') || v.name.includes('Woman'))) 
-                     || voices.find(v => v.lang === 'en-IN')
-                     || voices.find(v => v.lang.includes('en') && (v.name.includes('Female') || v.name.includes('Woman')))
-                     || voices[0];
+    const femaleNames = ["heera", "neerja", "zira", "hazel", "samantha", "victoria", "karen", "tessa", "female", "woman"];
+    
+    let jarvisVoice = voices.find(v => v.lang.includes('IN') && femaleNames.some(name => v.name.toLowerCase().includes(name)));
+    if (!jarvisVoice) {
+      jarvisVoice = voices.find(v => v.lang.includes('en') && femaleNames.some(name => v.name.toLowerCase().includes(name)));
+    }
+    if (!jarvisVoice) {
+      jarvisVoice = voices.find(v => v.name === 'Google UK English Female' || v.name === 'Google US English');
+    }
+    if (!jarvisVoice) {
+      jarvisVoice = voices.find(v => v.lang.includes('IN')) || voices[0];
+    }
     
     if (jarvisVoice) utterance.voice = jarvisVoice;
     utterance.pitch = 1.15; // Slightly higher pitch for a young 22-year-old woman's voice
