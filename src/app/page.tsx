@@ -121,28 +121,37 @@ function ChatView({ agent }: { agent: Agent }) {
     }
   };
 
+  // Preload voices
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
+
   const speakText = (text: string) => {
     if (!voiceEnabled || typeof window === "undefined" || !window.speechSynthesis) return;
     
-    // Stop any ongoing speech
     window.speechSynthesis.cancel();
     
     const utterance = new SpeechSynthesisUtterance(text);
-    
-    // Robust Female Voice Selection (Windows/Chrome/Mac compatible)
     const voices = window.speechSynthesis.getVoices();
-    const femaleNames = ["heera", "neerja", "zira", "hazel", "samantha", "victoria", "karen", "tessa", "female", "woman"];
     
-    let jarvisVoice = voices.find(v => v.lang.includes('IN') && femaleNames.some(name => v.name.toLowerCase().includes(name)));
-    if (!jarvisVoice) {
-      jarvisVoice = voices.find(v => v.lang.includes('en') && femaleNames.some(name => v.name.toLowerCase().includes(name)));
-    }
-    if (!jarvisVoice) {
-      jarvisVoice = voices.find(v => v.name === 'Google UK English Female' || v.name === 'Google US English');
-    }
-    if (!jarvisVoice) {
-      jarvisVoice = voices.find(v => v.lang.includes('IN')) || voices[0];
-    }
+    const femaleKeywords = ["heera", "neerja", "zira", "hazel", "samantha", "victoria", "karen", "tessa", "female", "woman", "girl"];
+    const maleKeywords = ["david", "ravi", "mark", "george", "male", "boy"];
+    
+    // 1. Indian Female
+    let jarvisVoice = voices.find(v => v.lang.includes('IN') && femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+    // 2. Any English Female
+    if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang.includes('en') && femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+    // 3. Any Female globally
+    if (!jarvisVoice) jarvisVoice = voices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+    // 4. Any English voice that is NOT explicitly male
+    if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang.includes('en') && !maleKeywords.some(m => v.name.toLowerCase().includes(m)));
+    // 5. Fallback
+    if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang.includes('IN')) || voices[0];
     
     if (jarvisVoice) utterance.voice = jarvisVoice;
     utterance.pitch = 1.15; // Slightly higher pitch for a young 22-year-old woman's voice
