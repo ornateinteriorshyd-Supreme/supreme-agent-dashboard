@@ -5,7 +5,7 @@ import {
   LayoutDashboard, MessageSquare, Zap, Settings,
   Shield, Briefcase, Palette, ClipboardList,
   Activity, ArrowUpRight, ChevronRight, Menu, X,
-  Sparkles, Brain, Target, TrendingUp, Mic, MicOff, Volume2, VolumeX
+  Sparkles, Brain, Target, TrendingUp, Mic, MicOff, Volume2, VolumeX, Square
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────
@@ -256,6 +256,21 @@ function ChatView({ agent }: { agent: Agent }) {
           >
             {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
+          
+          {isSpeaking && (
+            <button 
+              onClick={() => {
+                if (typeof window !== "undefined" && window.speechSynthesis) {
+                  window.speechSynthesis.cancel();
+                  setIsSpeaking(false);
+                }
+              }}
+              className="p-2 rounded-xl text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all"
+              title="Stop Speaking"
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          )}
           
           <button
             onClick={toggleListening}
